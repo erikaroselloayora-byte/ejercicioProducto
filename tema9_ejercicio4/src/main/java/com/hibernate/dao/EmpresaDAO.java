@@ -10,11 +10,11 @@ import com.hibernate.util.HibernateUtil;
 
 public class EmpresaDAO {
 
-    public void insertEmpresa(Empresa p) {
+    public void insertEmpresa(Empresa m) {
         Transaction transaction = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             transaction = session.beginTransaction();
-            session.persist(p);
+            session.persist(m);
             transaction.commit();
 
         } catch (Exception e) {
@@ -25,11 +25,11 @@ public class EmpresaDAO {
         }
     }
 
-    public void updateEmpresa(Empresa p) {
+    public void updateEmpresa(Empresa m) {
         Transaction transaction = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             transaction = session.beginTransaction();
-            session.merge(p);
+            session.merge(m);
             transaction.commit();
 
         } catch (Exception e) {
@@ -42,13 +42,13 @@ public class EmpresaDAO {
 
     public void deleteEmpresa(int id) {
         Transaction transaction = null;
-        Empresa p = null;
+        Empresa m = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             transaction = session.beginTransaction();
-            p = session.get(Empresa.class, id);
+            m = session.get(Empresa.class, id);
 
-            if (p != null) {
-                session.remove(p);
+            if (m != null) {
+                session.remove(m);
             }
 
             transaction.commit();
@@ -63,10 +63,10 @@ public class EmpresaDAO {
 
     public Empresa selectEmpresaById(int id) {
         Transaction transaction = null;
-        Empresa p = null;
+        Empresa m = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             transaction = session.beginTransaction();
-            p = session.get(Empresa.class, id);
+            m = session.get(Empresa.class, id);
             transaction.commit();
 
         } catch (Exception e) {
@@ -75,7 +75,7 @@ public class EmpresaDAO {
             }
             e.printStackTrace();
         }
-        return p;
+        return m;
     }
 
     public List<Empresa> selectAllEmpresas() {

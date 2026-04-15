@@ -1,17 +1,26 @@
 package com.hibernate.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "Empresa")
+@Getter @Setter @ToString @NoArgsConstructor
 public class Empresa {
 
-	
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "id")
@@ -22,38 +31,17 @@ public class Empresa {
 	
 	@Column(name = "año")
 	int año;
-
-	public Empresa() {
-		super();
-	}
-
+	
+	
 	public Empresa( String nombre, int año) {
-		super();
+		
 		this.nombre = nombre;
 		this.año = año;
 	}
 
-	public int getId() {
-		return id;
-	}
+	@ManyToMany(mappedBy = "empresas", fetch = FetchType.EAGER)
+	private List<Producto> productos = new ArrayList<>();
 
-	public void setId(int id) {
-		this.id = id;
-	}
 
-	public String getNombre() {
-		return nombre;
-	}
-
-	public void setNombre(String nombre) {
-		this.nombre = nombre;
-	}
-
-	public int getAño() {
-		return año;
-	}
-
-	public void setAño(int año) {
-		this.año = año;
-	}
+	
 }

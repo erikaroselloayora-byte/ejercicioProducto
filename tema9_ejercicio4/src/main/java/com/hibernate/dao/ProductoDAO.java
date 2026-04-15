@@ -5,6 +5,7 @@ import java.util.List;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
+import com.hibernate.model.Empresa;
 import com.hibernate.model.Producto;
 import com.hibernate.util.HibernateUtil;
 
@@ -126,6 +127,34 @@ public class ProductoDAO {
 			}
 		}
 		return productos;
+	}
+	public void addEmpresa(int productoId, int empresaId) {
+	    Transaction transaction = null;
+	    try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+	        transaction = session.beginTransaction();
+	        Producto p = session.get(Producto.class, productoId);
+	        Empresa e = session.get(Empresa.class, empresaId);
+	        p.getEmpresas().add(e);
+	        session.merge(p);
+	        transaction.commit();
+	    } catch (Exception e) {
+	        if (transaction != null) transaction.rollback();
+	        e.printStackTrace();
+	    }
+	}
+
+	public void removeEmpresa(int productoId, int empresaId) {
+	    Transaction transaction = null;
+	    try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+	        transaction = session.beginTransaction();
+	        Producto p = session.get(Producto.class, productoId);
+	        p.getEmpresas().removeIf(emp -> emp.getId() == empresaId);
+	        session.merge(p);
+	        transaction.commit();
+	    } catch (Exception e) {
+	        if (transaction != null) transaction.rollback();
+	        e.printStackTrace();
+	    }
 	}
 }
 
