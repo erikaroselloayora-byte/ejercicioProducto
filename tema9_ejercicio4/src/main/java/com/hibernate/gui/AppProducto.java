@@ -8,7 +8,9 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 
+import com.hibernate.dao.EmpresaDAO;
 import com.hibernate.dao.ProductoDAO;
+import com.hibernate.model.Empresa;
 import com.hibernate.model.Producto;
 
 import javax.swing.JScrollPane;
@@ -31,16 +33,27 @@ public class AppProducto {
 	Producto p = null;
 	private List<Producto> prod;
 
+	private DefaultTableModel modelo;
+	
+	EmpresaDAO empresaDAO = new EmpresaDAO();
+	Empresa m = null;
+	private List<Empresa> empr;
+
 	private DefaultTableModel model;
+	
 
 	private JFrame frame;
 	private JTable table;
 	private JScrollPane scrollPane;
+	private JScrollPane scrollPane1;
 	private JTextField textFieldId;
 	private JTextField textFieldNombre;
 	private JTextField textFieldUnidades;
 	private JTextField textFieldPrecio;
-	private JTextField textFieldComprar;
+	private JTable table_1;
+	private JTextField textFieldIdEmpresa;
+	private JTextField textFieldNombreEmpresa;
+	private JTextField textFieldAño;
 
 	/**
 	 * Launch the application.
@@ -86,13 +99,25 @@ public class AppProducto {
 
 		}
 	}
+	
+	private void mostrarTablaEmpresa() {
+
+		empr = empresaDAO.selectAllEmpresas();
+		modelo.setRowCount(0);
+		for (int i = 0; i < empr.size(); i++) {
+
+			modelo.addRow(new Object[] { empr.get(i).getId(), empr.get(i).getNombre(), empr.get(i).getAño(),
+					 });
+
+		}
+	}
 
 	/**
 	 * Initialize the contents of the frame.
 	 */
 	private void initialize() {
 		frame = new JFrame();
-		frame.setBounds(100, 100, 541, 478);
+		frame.setBounds(100, 100, 590, 679);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		frame.getContentPane().setLayout(null);
 
@@ -209,7 +234,7 @@ public class AppProducto {
 
 		JComboBox comboBox = new JComboBox();
 		comboBox.setModel(new DefaultComboBoxModel(new String[] { "todos", "sin stock", "caros", "baratos" }));
-		comboBox.setBounds(333, 29, 114, 26);
+		comboBox.setBounds(23, 454, 114, 26);
 		frame.getContentPane().add(comboBox);
 
 		
@@ -244,17 +269,12 @@ public class AppProducto {
 				mostrarTablaFiltrada();
 			}
 		});
-		btnFiltrar.setBounds(333, 83, 114, 27);
+		btnFiltrar.setBounds(23, 491, 114, 27);
 		frame.getContentPane().add(btnFiltrar);
-		
-		textFieldComprar = new JTextField();
-		textFieldComprar.setBounds(333, 162, 114, 21);
-		frame.getContentPane().add(textFieldComprar);
-		textFieldComprar.setColumns(10);
 		
 		JSpinner spinner = new JSpinner();
 		spinner.setModel(new SpinnerNumberModel(Integer.valueOf(0), null, null, Integer.valueOf(1)));
-		spinner.setBounds(459, 162, 28, 22);
+		spinner.setBounds(197, 456, 28, 22);
 		frame.getContentPane().add(spinner);
 		
 		JButton btnComprar = new JButton("Comprar");
@@ -296,8 +316,110 @@ public class AppProducto {
 			public void actionPerformed(ActionEvent e) {
 			}
 		});
-		btnComprar.setBounds(333, 209, 105, 27);
+		btnComprar.setBounds(165, 491, 105, 27);
 		frame.getContentPane().add(btnComprar);
+		
+		table_1 = new JTable(model);
+		table_1.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+		frame.getContentPane().add(table_1);
+		
+		textFieldIdEmpresa = new JTextField();
+		textFieldIdEmpresa.setBounds(341, 244, 105, 20);
+		frame.getContentPane().add(textFieldIdEmpresa);
+		textFieldIdEmpresa.setColumns(10);
+		
+		textFieldNombreEmpresa = new JTextField();
+		textFieldNombreEmpresa.setBounds(341, 304, 105, 20);
+		frame.getContentPane().add(textFieldNombreEmpresa);
+		textFieldNombreEmpresa.setColumns(10);
+		
+		textFieldAño = new JTextField();
+		textFieldAño.setBounds(341, 359, 105, 20);
+		frame.getContentPane().add(textFieldAño);
+		textFieldAño.setColumns(10);
+		
+		
+		
+		modelo = new DefaultTableModel();
+		modelo.addColumn("ID");
+		modelo.addColumn("Nombre");
+		modelo.addColumn("Año");
+
+		mostrarTodo();
+
+		table_1 = new JTable(modelo);
+		table_1.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+		table_1.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				int index1 = table.getSelectedRow();
+				TableModel model = table_1.getModel();
+				textFieldIdEmpresa.setText(modelo.getValueAt(index1, 0).toString());
+				textFieldNombreEmpresa.setText(modelo.getValueAt(index1, 1).toString());
+				textFieldAño.setText(modelo.getValueAt(index1, 2).toString());
+			}
+		});
+
+		JScrollPane scrollPane1 = new JScrollPane(table_1);
+		scrollPane1.setBounds(324, 30, 224, 151);
+
+		frame.getContentPane().add(scrollPane1);
+		
+		JButton btnInsertarEmpresa = new JButton("Insertar");
+		btnInsertarEmpresa.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+			m = new Empresa(textFieldNombreEmpresa.getText(), Integer.parseInt(textFieldAño.getText()));
+
+				empresaDAO.insertEmpresa(m);
+
+				mostrarTablaEmpresa();
+
+			}
+		});
+		btnInsertarEmpresa.setBounds(475, 243, 89, 23);
+		frame.getContentPane().add(btnInsertarEmpresa);
+		
+		JButton btnActualizarEmpresa = new JButton("Actualizar");
+		btnActualizarEmpresa.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				m = empresaDAO.selectEmpresaById(Integer.parseInt(textFieldIdEmpresa.getText()));
+
+				m.setNombre(textFieldNombreEmpresa.getText());
+				m.setAño(Integer.parseInt(textFieldAño.getText()));
+
+
+				empresaDAO.updateEmpresa(m);
+				mostrarTablaEmpresa();
+			}
+		});
+		btnActualizarEmpresa.setBounds(475, 303, 89, 23);
+		frame.getContentPane().add(btnActualizarEmpresa);
+		
+		JButton btnBorrarEmpresa = new JButton("Borrar");
+		btnBorrarEmpresa.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				empresaDAO.deleteEmpresa(Integer.parseInt(textFieldIdEmpresa.getText()));
+				mostrarTablaEmpresa();
+			}
+		});
+		btnBorrarEmpresa.setBounds(475, 358, 89, 23);
+		frame.getContentPane().add(btnBorrarEmpresa);
+		
+		JLabel lblNewLabel_3 = new JLabel("ID");
+		lblNewLabel_3.setBounds(373, 227, 46, 14);
+		frame.getContentPane().add(lblNewLabel_3);
+		
+		JLabel lblNewLabel_4 = new JLabel("Nombre");
+		lblNewLabel_4.setBounds(373, 289, 46, 14);
+		frame.getContentPane().add(lblNewLabel_4);
+		
+		JLabel lblNewLabel_5 = new JLabel("Año");
+		lblNewLabel_5.setBounds(373, 347, 46, 14);
+		frame.getContentPane().add(lblNewLabel_5);
+		
 		
 		
 		
