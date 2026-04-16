@@ -3,6 +3,8 @@ package com.hibernate.gui;
 import java.awt.EventQueue;
 import java.util.List;
 
+//cambios para entornos
+
 import javax.swing.JFrame;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
